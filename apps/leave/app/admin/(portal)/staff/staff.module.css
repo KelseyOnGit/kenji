@@ -44,6 +44,28 @@
 .profileEmpty { margin-top: 24px; padding: 34px 20px; border: 1px solid #ddd7cf; border-radius: 12px; background: #fff; text-align: center; }
 .profileEmpty h3 { margin: 0 0 8px; }
 .profileEmpty p { margin: 0; color: #70665e; }
+.timesheetSection { margin-top: 24px; }
+.timesheetSummary { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; margin-bottom: 16px; }
+.timesheetSummary h3, .timesheetSummary p { margin: 0; }
+.timesheetSummary p { margin-top: 4px; color: #70665e; font-size: 12px; }
+.timesheetSummary dl { display: grid; grid-template-columns: repeat(3, minmax(76px, auto)); gap: 8px; margin: 0; }
+.timesheetSummary dl div { border: 1px solid #ddd7cf; border-radius: 9px; background: #fff; padding: 9px 12px; text-align: right; }
+.timesheetSummary dt { color: #78716c; font-size: 10px; font-weight: 700; text-transform: uppercase; }
+.timesheetSummary dd { margin: 4px 0 0; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.timesheetTableWrap { overflow-x: auto; border: 1px solid #ddd7cf; border-radius: 12px; background: #fff; }
+.timesheetTable { width: 100%; min-width: 690px; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.timesheetTable th, .timesheetTable td { border-bottom: 1px solid #e7e5e4; padding: 13px 12px; text-align: left; vertical-align: middle; }
+.timesheetTable thead th { background: #efede8; color: #57534e; font-size: 11px; text-transform: uppercase; }
+.timesheetTable tbody th { font-weight: 600; }
+.timesheetTable tbody tr:last-child > * { border-bottom: 0; }
+.shiftBadges { display: flex; flex-wrap: wrap; gap: 5px; }
+.shiftStatus, .editedBadge { display: inline-flex; border: 1px solid; border-radius: 999px; padding: 3px 7px; font-size: 10px; font-weight: 700; }
+.completeShift { border-color: #94b59b; background: #e9f5eb; color: #275b36; }
+.openShiftBadge, .editedBadge { border-color: #e0b277; background: #fff0dd; color: #88450f; }
+.openShift { color: #9b341b; font-weight: 600; }
+.overnight { display: block; margin-top: 3px; color: #78716c; font-size: 11px; }
+.timesheetLink { color: #8a3c0a; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.timesheetNote { margin: 10px 0 0; color: #70665e; font-size: 12px; }
 .leaveSection { margin-top: 24px; }
 .leaveSummary { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 14px; }
 .leaveSummary h3, .leaveSummary p { margin: 0; }
@@ -71,4 +93,7 @@
   .dialog { padding: 20px; }
   .dialogHeader, .profileIdentity { align-items: flex-start; }
   .leaveSummary { align-items: flex-start; flex-direction: column; }
+  .timesheetSummary { flex-direction: column; }
+  .timesheetSummary dl { width: 100%; grid-template-columns: repeat(3, 1fr); }
+  .timesheetSummary dl div { text-align: left; }
 }

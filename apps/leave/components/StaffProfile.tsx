@@ -22,6 +22,7 @@ export default function StaffProfile({ person, onClose, onApproved }: {
   const [error, setError] = useState("");
   useEffect(() => { dialog.current?.showModal(); }, []);
 
+  
   async function approve() {
     if (submitting.current) return;
     submitting.current = true;
@@ -93,3 +94,5 @@ export default function StaffProfile({ person, onClose, onApproved }: {
     </dialog>
   );
 }
+
+

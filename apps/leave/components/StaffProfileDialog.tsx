@@ -3,10 +3,96 @@
 import { useEffect, useRef, useState } from "react";
 import type { StaffProfile } from "@leave/lib/staff-data";
 import { displayLeaveDate, leaveDates, leaveStatuses, leaveTypes } from "@leave/lib/leave";
+import { formatHours, perthDisplay, perthWeekStart, toPerthLocal } from "@leave/lib/timesheets";
 import styles from "@leave/app/admin/(portal)/staff/staff.module.css";
 
 const initials = (name: string) =>
   name.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase();
+
+const profileDate = (value: string) => perthDisplay(new Date(value), {
+  weekday: "short", day: "numeric", month: "short", year: "numeric",
+});
+const profileTime = (value: string) => perthDisplay(new Date(value), {
+  hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+});
+
+export function StaffProfileTimesheets({ shifts, displayName }: {
+  shifts: StaffProfile["timesheets"];
+  displayName: string;
+}) {
+  const completedMinutes = shifts.reduce((sum, shift) => sum + shift.minutes, 0);
+  const open = shifts.filter(shift => shift.clockOut === null).length;
+  const edited = shifts.filter(shift => shift.edited).length;
+
+  return (
+    <section className={styles.timesheetSection} aria-labelledby="profile-timesheets-title">
+      <header className={styles.timesheetSummary}>
+        <div>
+          <h3 id="profile-timesheets-title">Timesheet history</h3>
+          <p>Showing the 25 most recent shifts in Perth time.</p>
+        </div>
+        <dl>
+          <div><dt>Completed hours</dt><dd>{formatHours(completedMinutes)}</dd></div>
+          <div><dt>Open shifts</dt><dd>{open}</dd></div>
+          <div><dt>Edited shifts</dt><dd>{edited}</dd></div>
+        </dl>
+      </header>
+
+      {shifts.length === 0 ? (
+        <div className={styles.profileEmpty}>
+          <h3>No timesheet entries</h3>
+          <p>This staff member has not clocked any shifts yet.</p>
+        </div>
+      ) : (
+        <div className={styles.timesheetTableWrap} role="region" aria-label="Recent staff shifts" tabIndex={0}>
+          <table className={styles.timesheetTable}>
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col">Clock-in</th>
+                <th scope="col">Clock-out</th>
+                <th scope="col">Duration</th>
+                <th scope="col">Status</th>
+                <th scope="col"><span className={styles.srOnly}>Actions</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {shifts.map(shift => {
+                const clockIn = new Date(shift.clockIn);
+                const week = toPerthLocal(perthWeekStart(clockIn)).slice(0, 10);
+                const timesheetUrl = `/admin/timesheets?${new URLSearchParams({ week, q: displayName })}`;
+                const overnight = shift.clockOut
+                  && toPerthLocal(new Date(shift.clockOut)).slice(0, 10) !== toPerthLocal(clockIn).slice(0, 10);
+                return (
+                  <tr key={shift.id}>
+                    <th scope="row">{profileDate(shift.clockIn)}</th>
+                    <td><time dateTime={shift.clockIn}>{profileTime(shift.clockIn)}</time></td>
+                    <td>
+                      {shift.clockOut
+                        ? <><time dateTime={shift.clockOut}>{profileTime(shift.clockOut)}</time>{overnight && <span className={styles.overnight}>+1 day</span>}</>
+                        : <span className={styles.openShift}>Not clocked out</span>}
+                    </td>
+                    <td>{shift.clockOut ? formatHours(shift.minutes) : "—"}</td>
+                    <td>
+                      <div className={styles.shiftBadges}>
+                        <span className={`${styles.shiftStatus} ${shift.clockOut ? styles.completeShift : styles.openShiftBadge}`}>
+                          {shift.clockOut ? "Complete" : "Open"}
+                        </span>
+                        {shift.edited && <span className={styles.editedBadge}>Edited</span>}
+                      </div>
+                    </td>
+                    <td><a className={styles.timesheetLink} href={timesheetUrl}>Open week</a></td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {shifts.length > 0 && <p className={styles.timesheetNote}>Use “Open week” to review edit history or correct a shift.</p>}
+    </section>
+  );
+}
 
 export function StaffProfileLeave({ requests }: { requests: StaffProfile["leave"] }) {
   return (
@@ -73,7 +159,7 @@ export default function StaffProfileDialog({ person, onClose }: {
         <button type="button" aria-current={tab === "overview" ? "page" : undefined} onClick={() => setTab("overview")}>Overview</button>
         <button type="button" aria-current={tab === "timesheets" ? "page" : undefined} onClick={() => setTab("timesheets")}>Timesheets</button>
         <button type="button" aria-current={tab === "leave" ? "page" : undefined} onClick={() => setTab("leave")}>Leave</button>
-        <button type="button" aria-current={tab === "activity" ? "page" : undefined} onClick={() => setTab("activity")}>Activity</button>
+        {/* <button type="button" aria-current={tab === "activity" ? "page" : undefined} onClick={() => setTab("activity")}>Activity</button> */}
       </nav>
 
       {tab === "overview" && (
@@ -84,9 +170,9 @@ export default function StaffProfileDialog({ person, onClose }: {
           <div><dt>Registered</dt><dd>{person.registeredAt}</dd></div>
         </dl>
       )}
-      {tab === "timesheets" && <div className={styles.profileEmpty}><h3>Timesheets</h3><p>Timesheet history will be added next.</p></div>}
+      {tab === "timesheets" && <StaffProfileTimesheets shifts={person.timesheets} displayName={person.displayName} />}
       {tab === "leave" && <StaffProfileLeave requests={person.leave} />}
-      {tab === "activity" && <div className={styles.profileEmpty}><h3>Activity</h3><p>Profile activity will be added with the staff audit workflow.</p></div>}
+      {/* {tab === "activity" && <div className={styles.profileEmpty}><h3>Activity</h3><p>Profile activity will be added with the staff audit workflow.</p></div>} */}
     </dialog>
   );
 }

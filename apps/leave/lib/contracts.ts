@@ -59,7 +59,7 @@ const leaveFields = {
   reason: z.string().trim().min(3, "Enter a reason of at least 3 characters.").max(1000, "Keep the reason to 1,000 characters."),
 };
 const leaveDetailsSchema = z.object(leaveFields).superRefine((input, ctx) => {
-  const issue = (message: string, field: keyof typeof leaveFields) =>
+  const issue = (message: string, field: keyof typeof leaveFields) => 
     ctx.addIssue({ code: "custom", message, path: [field] });
   if (input.endDate < input.startDate) issue("The end date must be on or after the start date.", "endDate");
   if (!input.allDay && (input.startDate !== input.endDate || !input.startTime || !input.endTime)) {
@@ -104,7 +104,7 @@ export const updateStaffSchema = z.object({
   phone: z.preprocess(blankToNull, z.string().trim().max(30)
     .refine(value => normalizePhone(value) !== null, "Enter a valid phone number, e.g. 0412 345 678 or +64 21 123 4567.").nullable()),
   email: z.preprocess(blankToNull, z.string().trim().toLowerCase().max(254).email("Enter a valid email address.").nullable()),
-  employmentType: z.enum(["FULL_TIME", "CASUAL"], "Choose full-time or casual."),
+  employmentType: z.enum(["FULL_TIME", "PART_TIME", "CASUAL"], "Choose full-time, part-time, or casual."),
 }).strict().refine(value => value.phone !== null || value.email !== null, {
   message: "Keep at least a phone number or an email, so they can sign in to the staff portal.", path: ["phone"],
 });

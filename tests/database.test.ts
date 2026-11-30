@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { readFile,readdir } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
 import { PGLiteSocketServer } from "@electric-sql/pglite-socket";
 import type { PrismaClient } from "@prisma/client";
@@ -39,9 +39,11 @@ function request(path: string, body: unknown) {
 
 beforeAll(async () => {
   database = await PGlite.create();
-  await database.exec(await readFile(new URL("../packages/database/prisma/migrations/20261111040000_initial_registration_kiosk/migration.sql", import.meta.url), "utf8"));
-  await database.exec(await readFile(new URL("../packages/database/prisma/migrations/20261116080000_staff_login/migration.sql", import.meta.url), "utf8"));
-  await database.exec(await readFile(new URL("../packages/database/prisma/migrations/20261118023409_user_phone/migration.sql", import.meta.url), "utf8"));
+  // Apply every migration in order, so new migrations are picked up automatically.
+  const migrations = new URL("../packages/database/prisma/migrations/", import.meta.url);
+  for (const folder of (await readdir(migrations, { withFileTypes: true })).filter(entry => entry.isDirectory()).sort((a, b) => a.name.localeCompare(b.name))) {
+    await database.exec(await readFile(new URL(`${folder.name}/migration.sql`, migrations), "utf8"));
+  }
   server = new PGLiteSocketServer({ db: database, port: 0, host: "127.0.0.1" });
   await server.start();
   process.env.DATABASE_URL = `postgresql://postgres:postgres@${server.getServerConn()}/postgres?connection_limit=1&sslmode=disable`;

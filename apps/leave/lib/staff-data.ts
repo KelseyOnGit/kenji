@@ -1,6 +1,6 @@
 import { prisma } from "@kenji/database";
 import { formatPhoneForDisplay } from "@kenji/web/identity";
-import { perthDisplay } from "./timesheets";
+import { perthDisplay, shiftMinutes } from "./timesheets";
 import type { Prisma } from "@prisma/client";
 import type { LeaveStatus, LeaveType } from "./leave";
 
@@ -32,6 +32,11 @@ const staffProfileSelect = {
     orderBy: [{ createdAt: "desc" as const }, { id: "asc" as const }],
     take: 25,
   },
+  shifts: {
+    select: { id: true, clockIn: true, clockOut: true, edited: true, updatedAt: true },
+    orderBy: [{ clockIn: "desc" as const }, { id: "desc" as const }],
+    take: 25,
+  },
 } satisfies Prisma.UserSelect;
 
 
@@ -56,6 +61,14 @@ function formatStaffProfile(person: StaffProfileRecord): StaffProfile {
     registeredAt: staffDate(person.createdAt),
     updatedAt: person.updatedAt.toISOString(),
     employmentType: person.employmentType === "PART_TIME" ? null : person.employmentType,
+    timesheets: person.shifts.map(shift => ({
+      id: shift.id,
+      clockIn: shift.clockIn.toISOString(),
+      clockOut: shift.clockOut?.toISOString() ?? null,
+      edited: shift.edited,
+      updatedAt: shift.updatedAt.toISOString(),
+      minutes: shift.clockOut ? shiftMinutes(shift.clockIn, shift.clockOut) : 0,
+    })),
     leave: person.leaveRequests.map(request => ({
       id: request.id,
       type: request.type,
@@ -94,10 +107,19 @@ export type StaffProfile = {
   registeredAt: string;       // Perth time, e.g. "23 Nov 2026, 11:39"
   updatedAt: string;
   employmentType: "FULL_TIME" | "CASUAL" | null;
+  timesheets: StaffProfileTimesheet[];
   leave: StaffProfileLeave[];
 };
 
 export type StaffStatus = StaffProfile["status"];
+export type StaffProfileTimesheet = {
+  id: string;
+  clockIn: string;
+  clockOut: string | null;
+  minutes: number;
+  edited: boolean;
+  updatedAt: string;
+};
 export type StaffProfileLeave = {
   id: string;
   type: LeaveType;

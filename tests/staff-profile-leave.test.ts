@@ -1,7 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { StaffProfileLeave } from "@leave/components/StaffProfileDialog";
+import { StaffProfileLeave, StaffProfileTimesheets } from "@leave/components/StaffProfileDialog";
 import type { StaffProfile } from "@leave/lib/staff-data";
 
 describe("staff profile leave tab", () => {
@@ -36,5 +36,50 @@ describe("staff profile leave tab", () => {
     expect(html).toContain("Family trip");
     expect(html).toContain("Showing the 25 most recent requests");
     expect(html).not.toContain("Leave history will be added next");
+  });
+});
+
+describe("staff profile timesheet tab", () => {
+  it("renders recent shifts, totals and links to the editable weekly timesheet", () => {
+    const shifts: StaffProfile["timesheets"] = [
+      {
+        id: "complete-shift",
+        clockIn: "2026-11-23T14:00:00.000Z",
+        clockOut: "2026-11-23T22:30:00.000Z",
+        minutes: 510,
+        edited: true,
+        updatedAt: "2026-11-23T00:31:00.000Z",
+      },
+      {
+        id: "open-shift",
+        clockIn: "2026-11-23T16:00:00.000Z",
+        clockOut: null,
+        minutes: 0,
+        edited: false,
+        updatedAt: "2026-11-23T16:00:00.000Z",
+      },
+    ];
+    const html = renderToStaticMarkup(createElement(StaffProfileTimesheets, {
+      shifts, displayName: "Kelsey",
+    }));
+
+    expect(html).toContain("Showing the 25 most recent shifts");
+    expect(html).toContain("8h 30m");
+    expect(html).toContain("Complete");
+    expect(html).toContain("Open");
+    expect(html).toContain("Edited");
+    expect(html).toContain("+1 day");
+    expect(html).toContain("Not clocked out");
+    expect(html).toContain("/admin/timesheets?week=");
+    expect(html).not.toContain("Timesheet history will be added next");
+  });
+
+  it("shows an empty state when there are no shifts", () => {
+    const html = renderToStaticMarkup(createElement(StaffProfileTimesheets, {
+      shifts: [], displayName: "Kelsey",
+    }));
+
+    expect(html).toContain("No timesheet entries");
+    expect(html).toContain("0h 0m");
   });
 });
