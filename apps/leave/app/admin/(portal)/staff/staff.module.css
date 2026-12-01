@@ -53,11 +53,15 @@
 .timesheetSummary dt { color: #78716c; font-size: 10px; font-weight: 700; text-transform: uppercase; }
 .timesheetSummary dd { margin: 4px 0 0; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .timesheetTableWrap { overflow-x: auto; border: 1px solid #ddd7cf; border-radius: 12px; background: #fff; }
-.timesheetTable { width: 100%; min-width: 690px; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.timesheetTable { width: 100%; min-width: 600px; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
 .timesheetTable th, .timesheetTable td { border-bottom: 1px solid #e7e5e4; padding: 13px 12px; text-align: left; vertical-align: middle; }
 .timesheetTable thead th { background: #efede8; color: #57534e; font-size: 11px; text-transform: uppercase; }
 .timesheetTable tbody th { font-weight: 600; }
-.timesheetTable tbody tr:last-child > * { border-bottom: 0; }
+.timesheetTable tbody:last-child tr:last-child > * { border-bottom: 0; }
+.timesheetWeek > * { border-top: 1px solid #d6d3ce; border-bottom-color: #d6d3ce; background: #f5f2ed; }
+.timesheetWeek th { color: #57534e; font-size: 12px; }
+.timesheetWeek th span { margin-left: 10px; color: #8a3c0a; font-weight: 700; }
+.timesheetWeek td { text-align: right; }
 .shiftBadges { display: flex; flex-wrap: wrap; gap: 5px; }
 .shiftStatus, .editedBadge { display: inline-flex; border: 1px solid; border-radius: 999px; padding: 3px 7px; font-size: 10px; font-weight: 700; }
 .completeShift { border-color: #94b59b; background: #e9f5eb; color: #275b36; }
@@ -65,7 +69,6 @@
 .openShift { color: #9b341b; font-weight: 600; }
 .overnight { display: block; margin-top: 3px; color: #78716c; font-size: 11px; }
 .timesheetLink { color: #8a3c0a; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
-.timesheetNote { margin: 10px 0 0; color: #70665e; font-size: 12px; }
 .leaveSection { margin-top: 24px; }
 .leaveSummary { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 14px; }
 .leaveSummary h3, .leaveSummary p { margin: 0; }

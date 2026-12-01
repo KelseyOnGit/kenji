@@ -91,6 +91,7 @@ export const approveStaffSchema = z.object({
   userId: z.string().min(1).max(128),
 }).strict();
 
+
 // Admin: edit a staff member's details
 const personName = z.string().trim().min(2, "Enter at least two characters.").max(120, "Use no more than 120 characters.")
   .regex(/^[^\u0000-\u001f\u007f]+$/, "Names cannot contain control characters.")
@@ -109,3 +110,10 @@ export const updateStaffSchema = z.object({
   message: "Keep at least a phone number or an email, so they can sign in to the staff portal.", path: ["phone"],
 });
 export type UpdateStaffInput = z.infer<typeof updateStaffSchema>;
+
+
+// Admin: set a new kiosk PIN for a staff member 
+export const resetPinSchema = z.object({
+  userId: z.string().min(1).max(128),
+  pin: z.string().length(4, "PIN must be exactly 4 digits."),
+}).strict();

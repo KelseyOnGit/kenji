@@ -6,6 +6,7 @@ import type { StaffProfile, StaffStatus } from "@leave/lib/staff-data";
 import styles from "@leave/app/admin/(portal)/staff/staff.module.css";
 import StaffProfileDialog from "./StaffProfileDialog";
 import EditStaffDetails from "./EditStaffDetails";
+import ResetStaffPin from "./ResetStaffPin";
 
 export default function StaffProfiles({
   initialPeople,
@@ -96,6 +97,7 @@ export default function StaffProfiles({
               View profile
             </button>
             <EditStaffDetails profile={person} />
+            <ResetStaffPin profile={person} />
           </article>
         ))}
       </div>

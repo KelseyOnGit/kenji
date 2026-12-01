@@ -23,13 +23,20 @@ export function StaffProfileTimesheets({ shifts, displayName }: {
   const completedMinutes = shifts.reduce((sum, shift) => sum + shift.minutes, 0);
   const open = shifts.filter(shift => shift.clockOut === null).length;
   const edited = shifts.filter(shift => shift.edited).length;
+  const weeks = Array.from(shifts.reduce((grouped, shift) => {
+    const week = toPerthLocal(perthWeekStart(new Date(shift.clockIn))).slice(0, 10);
+    const entries = grouped.get(week) ?? [];
+    entries.push(shift);
+    grouped.set(week, entries);
+    return grouped;
+  }, new Map<string, StaffProfile["timesheets"]>())).sort(([left], [right]) => right.localeCompare(left));
 
   return (
     <section className={styles.timesheetSection} aria-labelledby="profile-timesheets-title">
       <header className={styles.timesheetSummary}>
         <div>
           <h3 id="profile-timesheets-title">Timesheet history</h3>
-          <p>Showing the 25 most recent shifts in Perth time.</p>
+          <p>Grouped by Perth work week, Monday to Sunday.</p>
         </div>
         <dl>
           <div><dt>Completed hours</dt><dd>{formatHours(completedMinutes)}</dd></div>
@@ -53,14 +60,23 @@ export function StaffProfileTimesheets({ shifts, displayName }: {
                 <th scope="col">Clock-out</th>
                 <th scope="col">Duration</th>
                 <th scope="col">Status</th>
-                <th scope="col"><span className={styles.srOnly}>Actions</span></th>
               </tr>
             </thead>
-            <tbody>
-              {shifts.map(shift => {
+            {weeks.map(([week, weekShifts]) => {
+              const timesheetUrl = `/admin/timesheets?${new URLSearchParams({ week, q: displayName })}`;
+              const weekMinutes = weekShifts.reduce((sum, shift) => sum + shift.minutes, 0);
+              return <tbody key={week}>
+                <tr className={styles.timesheetWeek}>
+                  <th colSpan={4} scope="rowgroup">
+                    Week of {perthDisplay(new Date(`${week}T00:00:00+08:00`), {
+                      day: "numeric", month: "short", year: "numeric",
+                    })}
+                    <span>{formatHours(weekMinutes)}</span>
+                  </th>
+                  <td><a className={styles.timesheetLink} href={timesheetUrl}>Open week</a></td>
+                </tr>
+                {weekShifts.map(shift => {
                 const clockIn = new Date(shift.clockIn);
-                const week = toPerthLocal(perthWeekStart(clockIn)).slice(0, 10);
-                const timesheetUrl = `/admin/timesheets?${new URLSearchParams({ week, q: displayName })}`;
                 const overnight = shift.clockOut
                   && toPerthLocal(new Date(shift.clockOut)).slice(0, 10) !== toPerthLocal(clockIn).slice(0, 10);
                 return (
@@ -81,15 +97,14 @@ export function StaffProfileTimesheets({ shifts, displayName }: {
                         {shift.edited && <span className={styles.editedBadge}>Edited</span>}
                       </div>
                     </td>
-                    <td><a className={styles.timesheetLink} href={timesheetUrl}>Open week</a></td>
                   </tr>
                 );
-              })}
-            </tbody>
+                })}
+              </tbody>;
+            })}
           </table>
         </div>
       )}
-      {shifts.length > 0 && <p className={styles.timesheetNote}>Use “Open week” to review edit history or correct a shift.</p>}
     </section>
   );
 }

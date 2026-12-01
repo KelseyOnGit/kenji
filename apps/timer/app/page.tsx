@@ -169,7 +169,7 @@ export default function Home() {
         <aside className="welcome-panel" aria-label="Perth local time">
           <div className="time-card">
             <p className="time-label">LOCAL TIME <span>AWST</span></p>
-            <p className="live-time">{now ? perthTime.format(now) : "--:--"}</p>
+            <p className="live-time">{now ? perthTime.format(now) : "--:--"}</p>            
             <p className="date-line">{now ? perthDate.format(now) : "Loading local time"}</p>
           </div>
           <p className="clock-location">Perth, Western Australia</p>

@@ -25,6 +25,7 @@ export async function databaseNow(tx: Prisma.TransactionClient) {
   return row.now;
 }
 
+
 export async function validateTimes(
   tx: Prisma.TransactionClient, user: { id: string; displayName: string },
   clockIn: Date, clockOut: Date, excludeId?: string,

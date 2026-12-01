@@ -63,7 +63,8 @@ describe("staff profile timesheet tab", () => {
       shifts, displayName: "Kelsey",
     }));
 
-    expect(html).toContain("Showing the 25 most recent shifts");
+    expect(html).toContain("Grouped by Perth work week, Monday to Sunday.");
+    expect(html).toContain("Week of 23 Nov 2026");
     expect(html).toContain("8h 30m");
     expect(html).toContain("Complete");
     expect(html).toContain("Open");
@@ -72,6 +73,7 @@ describe("staff profile timesheet tab", () => {
     expect(html).toContain("Not clocked out");
     expect(html).toContain("/admin/timesheets?week=");
     expect(html).not.toContain("Timesheet history will be added next");
+    expect(html).not.toContain("Use “Open week” to review edit history or correct a shift.");
   });
 
   it("shows an empty state when there are no shifts", () => {

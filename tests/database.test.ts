@@ -43,8 +43,7 @@ beforeAll(async () => {
   const migrations = new URL("../packages/database/prisma/migrations/", import.meta.url);
   for (const folder of (await readdir(migrations, { withFileTypes: true })).filter(entry => entry.isDirectory()).sort((a, b) => a.name.localeCompare(b.name))) {
     await database.exec(await readFile(new URL(`${folder.name}/migration.sql`, migrations), "utf8"));
-  }
-  server = new PGLiteSocketServer({ db: database, port: 0, host: "127.0.0.1" });
+  }  server = new PGLiteSocketServer({ db: database, port: 0, host: "127.0.0.1" });
   await server.start();
   process.env.DATABASE_URL = `postgresql://postgres:postgres@${server.getServerConn()}/postgres?connection_limit=1&sslmode=disable`;
   ({ prisma } = await import("@/lib/prisma"));

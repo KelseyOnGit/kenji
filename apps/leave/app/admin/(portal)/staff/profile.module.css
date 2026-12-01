@@ -13,3 +13,9 @@
 .saved { color: #275b36; font-size: 12px; font-weight: 600; }
 .dialog button:disabled, .dialog fieldset:disabled { opacity: .6; cursor: wait; }
 @media (max-width: 600px) { .dialog { padding: 20px; } }
+.success {margin: 0 0 16px; border: 1px solid #7ca889; border-radius:8px; background: #edf7ef;
+    color: #275b36; padding: 12px; line-height:1.5; }
+
+
+    
+    
