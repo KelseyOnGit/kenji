@@ -76,6 +76,7 @@ const leaveDetailsSchema = z.object(leaveFields).superRefine((input, ctx) => {
 });
 
 export const leaveCreateSchema = leaveDetailsSchema.safeExtend({ requestId: z.uuid() }).strict();
+
 export const leaveEditSchema = leaveDetailsSchema.safeExtend({
   leaveId: recordId, expectedVersion: z.number().int().positive(),
 }).strict();
@@ -85,6 +86,11 @@ export const leaveCancelSchema = z.object({
 export const leaveReviewSchema = leaveCancelSchema.extend({
   decision: z.enum(["APPROVED", "REJECTED"]),
   note: z.string().trim().max(1000, "Keep your note to 1,000 characters."),
+}).strict();
+
+
+export const adminLeaveCreateSchema = 
+leaveDetailsSchema.safeExtend({ requestId: z.uuid(), userId:recordId
 }).strict();
 
 export const approveStaffSchema = z.object({

@@ -4,8 +4,6 @@ import { ApiError } from "@kenji/web/api";
 import { leaveInterval, type LeaveFields } from "./leave";
 import { databaseNow, lockStaff } from "./timesheet-writes";
 import { toPerthLocal } from "./timesheets";
-import { leaveEditSchema } from "./contracts";
-import { date } from "zod";
 
 type Tx = Prisma.TransactionClient;
 export const leaveWriteSelect = {
@@ -173,6 +171,33 @@ export async function adminEditLeave(adminId: string, input: LeaveFields & { lea
     });
     // 8. record the "UPDATED" event with the admin as actor
     await event(tx, adminId, "UPDATED", before, after)
+  });
+}
+
+export async function adminCreateLeave(adminId: string, input: LeaveFields & { requestId: string; userId: string }) {
+  await prisma.$transaction(async tx => {
+    const staff = await lockStaff(tx, input.userId);
+    if (staff.status !== "ACTIVE") throw new ApiError(409, "This staff profile is inactive.");
+
+    const existing = await tx.leaveRequest.findUnique({ where: { requestId: input.requestId }, select: { userId: true } });
+    if (existing) {
+      if (existing.userId !== input.userId) throw new ApiError(409, "This submission ID has already been used. Refresh the page and try again.");
+      return;
+    }
+
+    const data = await validatedData(tx, input.userId, input, undefined, true);
+    const leave = await tx.leaveRequest.create({
+      data: {
+        ...data,
+        userId: input.userId,
+        requestId: input.requestId,
+        status: "APPROVED",
+        reviewerId: adminId,
+        decidedAt: await databaseNow(tx),
+      },
+      select: leaveWriteSelect,
+    });
+    await event(tx, adminId, "APPROVED", null, leave);
   });
 }
 

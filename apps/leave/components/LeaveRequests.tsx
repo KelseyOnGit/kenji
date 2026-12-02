@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import { useLeaveActions } from "./LeaveActions";
 import { useRouter } from "next/navigation";
 import { requestJson } from "@kenji/web/client-api";
-import { leaveCreateSchema, leaveEditSchema, successSchema } from "@leave/lib/contracts";
+import { adminLeaveCreateSchema, leaveCreateSchema, leaveEditSchema, successSchema } from "@leave/lib/contracts";
 import { displayLeaveDate, leaveDates, leaveStatuses, leaveTypes, type PrivateLeave } from "@leave/lib/leave";
 import { perthDisplay, toPerthLocal } from "@leave/lib/timesheets";
 import styles from "./leave.module.css";
@@ -14,8 +14,8 @@ const actions: Record<string, string> = {
 };
 const stamp = (value: string) => perthDisplay(new Date(value), { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 
-export default function LeaveRequests({ requests, submissionId, admin = false }: {
-  requests: PrivateLeave[]; submissionId: string; admin?: boolean;
+export default function LeaveRequests({ requests, staff = [], submissionId, admin = false }: {
+  requests: PrivateLeave[]; staff?: { id: string; displayName: string }[]; submissionId: string; admin?: boolean;
 }) {
   const router = useRouter();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -96,9 +96,15 @@ export default function LeaveRequests({ requests, submissionId, admin = false }:
       await send(path, parsed.data, message, true);
     } else {
       // The server-issued UUID stays unchanged for retries, including a lost response.
-      const parsed = leaveCreateSchema.safeParse({ ...values, requestId: requestId.current });
+      const parsed = (admin ? adminLeaveCreateSchema : leaveCreateSchema).safeParse({
+        ...values,
+        requestId: requestId.current,
+        ...(admin ? { userId: form.get("userId") } : {}),
+      });
       if (!parsed.success) { setError(parsed.error.issues[0].message); return; }
-      if (await send("/api/leave/create", parsed.data, "Leave request submitted for approval.", true)) {
+      const path = admin ? "/api/admin/leave/create" : "/api/leave/create";
+      const message = admin ? "Approved leave added to the calendar." : "Leave request submitted for approval.";
+      if (await send(path, parsed.data, message, true)) {
         setUsedSubmissionId(parsed.data.requestId);
       }
     }
@@ -112,7 +118,9 @@ export default function LeaveRequests({ requests, submissionId, admin = false }:
             <div><h2 id="requests-heading">{admin ? "Review leave requests" : "My leave requests"}</h2>
             </div>
             <div className={styles.actions}>
-              {!admin && <button className={styles.primary} disabled={pending || usedSubmissionId === submissionId} onClick={() => openForm(null)}>Request leave</button>}
+              <button className={styles.primary} disabled={pending || usedSubmissionId === submissionId || (admin && staff.length === 0)} onClick={() => openForm(null)}>
+                {admin ? "Add approved leave" : "Request leave"}
+              </button>
               <button type="button" className={styles.secondary} disabled={pending} onClick={() => requestsDialog.current?.close()}>Close</button>
             </div>
           </header>
@@ -192,7 +200,9 @@ export default function LeaveRequests({ requests, submissionId, admin = false }:
         </dialog>
         <dialog ref={dialog} className={styles.dialog} aria-labelledby="leave-dialog-title" onClose={() => setDialogOpen(false)} onCancel={event => { if (pending) event.preventDefault(); }}>
             <header className={styles.sectionHeader}>
-              <h2 id="leave-dialog-title">{cancelling ? "Cancel leave request?" : editing ? "Edit leave request" : "Request leave"}</h2>
+              <h2 id="leave-dialog-title">
+                {cancelling ? "Cancel leave request?" : editing ? (admin ? "Edit leave" : "Edit leave request") : (admin ? "Add approved leave" : "Request leave")}
+              </h2>
               <button type="button" className={styles.secondary} disabled={pending} onClick={() => dialog.current?.close()}>Close</button>
             </header>
             {error && <p className={styles.error} role="alert">{error}</p>}
@@ -203,6 +213,15 @@ export default function LeaveRequests({ requests, submissionId, admin = false }:
                 }, "Leave request cancelled.", true)}>{pending ? "Cancelling..." : "Confirm cancellation"}</button></div>
             ) : (
               <form key={formKey} method="post" onSubmit={submit} className={styles.form} aria-busy={pending}>
+                {admin && !editing && (
+                  <>
+                    <label htmlFor="leave-staff">Staff member</label>
+                    <select id="leave-staff" name="userId" required disabled={pending || staff.length === 0}>
+                      <option value="">Choose a staff member</option>
+                      {staff.map(person => <option value={person.id} key={person.id}>{person.displayName}</option>)}
+                    </select>
+                  </>
+                )}
                 <label htmlFor="leave-type">Leave type</label>
                 <select id="leave-type" name="type" defaultValue={editing?.type ?? "ANNUAL"} disabled={pending}>
                   {Object.entries(leaveTypes).map(([value, label]) => <option value={value} key={value}>{label}</option>)}
@@ -221,7 +240,9 @@ export default function LeaveRequests({ requests, submissionId, admin = false }:
                 </div>
                 <label htmlFor="leave-reason">Reason <span>(visible only to you and admins)</span></label>
                 <textarea id="leave-reason" name="reason" required minLength={3} maxLength={1000} rows={3} defaultValue={editing?.reason ?? ""} disabled={pending} />
-                <button type="submit" className={styles.primary} disabled={pending}>{pending ? "Saving..." : editing ? "Save changes" : "Submit request"}</button>
+                <button type="submit" className={styles.primary} disabled={pending}>
+                  {pending ? "Saving..." : editing ? "Save changes" : admin ? "Add approved leave" : "Submit request"}
+                </button>
               </form>
             )}
         </dialog>
