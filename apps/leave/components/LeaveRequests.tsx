@@ -52,7 +52,7 @@ export default function LeaveRequests({ requests, submissionId, admin = false }:
     requestsDialog.current?.close();
     openForm(leave, cancel);
   }
-
+//The send function sends data to the api route
   async function send(path: string, body: unknown, message: string, close = false) {
     if (submitting.current) return;
     submitting.current = true;
@@ -105,71 +105,85 @@ export default function LeaveRequests({ requests, submissionId, admin = false }:
   const dates = editing ? leaveDates(editing) : null;
   return (
     <>
-    <dialog ref={requestsDialog} id="my-requests" className={`${styles.dialog} ${styles.requestsDialog}`} aria-labelledby="requests-heading">
-      <header className={styles.sectionHeader}>
-        <div><h2 id="requests-heading">{admin ? "Review leave requests" : "My leave requests"}</h2>
-        </div>
-        <div className={styles.actions}>
-          {!admin && <button className={styles.primary} disabled={pending || usedSubmissionId === submissionId} onClick={() => openForm(null)}>Request leave</button>}
-          <button type="button" className={styles.secondary} disabled={pending} onClick={() => requestsDialog.current?.close()}>Close</button>
-        </div>
-      </header>
-      {notice && <p className={styles.success} role="status">{notice}</p>}
-      {error && !dialogOpen && <p className={styles.error} role="alert">{error}</p>}
-      {requests.length === 0 && <p className={styles.empty}>{admin ? "No requests in this view." : "You have not requested any leave yet."}</p>}
-      <div className={styles.requests}>
-        {requests.map(leave => {
-          const dates = leaveDates(leave);
-          return (
-            <article key={leave.id} className={styles.request}>
-              <header className={styles.requestHeading}>
-                <div><h3>{admin ? leave.name : leaveTypes[leave.type]}</h3>
-                  {admin && <span>{leaveTypes[leave.type]}</span>}</div>
-                <span className={`${styles.badge} ${styles[leave.status.toLowerCase()]}`}>{leaveStatuses[leave.status]}</span>
-              </header>
-              <p className={styles.dates}>
-                {displayLeaveDate(dates.startDate)}{dates.startTime && `, ${dates.startTime}`}
-                {" - "}{displayLeaveDate(dates.endDate)}{dates.endTime && `, ${dates.endTime}`}
-                {leave.allDay && " (whole days)"}
-              </p>
-              <p>Back to work: {displayLeaveDate(leave.returnDate)}{leave.returnTime && `, ${leave.returnTime}`}</p>
-              <p className={styles.reason}>{leave.reason}</p>
-              {leave.reviewer && <p>{leave.status === "CANCELLED" ? "Previous decision" : leaveStatuses[leave.status]} by {leave.reviewer}{leave.decidedAt && ` on ${stamp(leave.decidedAt)}`}</p>}
-              {leave.decisionNote && <p className={styles.note}><strong>Admin note:</strong> {leave.decisionNote}</p>}
-              {admin && leave.status === "PENDING" && (
-                <form method="post" className={styles.review} onSubmit={event => {
-                  event.preventDefault();
-                  const form = new FormData(event.currentTarget);
-                  const submitter = event.nativeEvent instanceof SubmitEvent ? event.nativeEvent.submitter : null;
-                  if (!(submitter instanceof HTMLButtonElement)) { setError("Choose Approve or Reject."); return; }
-                  void send("/api/admin/leave/review", {
-                    leaveId: leave.id, expectedVersion: leave.version,
-                    decision: submitter.value, note: String(form.get("note") ?? ""),
-                  }, submitter.value === "APPROVED" ? "Leave approved and added to the team calendar." : "Leave request rejected.");
-                }}>
-                  <label htmlFor={`note-${leave.id}`}>Decision note <span>(optional)</span></label>
-                  <textarea id={`note-${leave.id}`} name="note" maxLength={1000} rows={2} disabled={pending} />
+      <dialog ref={requestsDialog} id="my-requests" className={`${styles.dialog} ${styles.requestsDialog}`} aria-labelledby="requests-heading">
+        <header className={styles.sectionHeader}>
+          <div><h2 id="requests-heading">{admin ? "Review leave requests" : "My leave requests"}</h2>
+          </div>
+          <div className={styles.actions}>
+            {!admin && <button className={styles.primary} disabled={pending || usedSubmissionId === submissionId} onClick={() => openForm(null)}>Request leave</button>}
+            <button type="button" className={styles.secondary} disabled={pending} onClick={() => requestsDialog.current?.close()}>Close</button>
+          </div>
+        </header>
+        {notice && <p className={styles.success} role="status">{notice}</p>}
+        {error && !dialogOpen && <p className={styles.error} role="alert">{error}</p>}
+        {requests.length === 0 && <p className={styles.empty}>{admin ? "No requests in this view." : "You have not requested any leave yet."}</p>}
+        <div className={styles.requests}>
+          {requests.map(leave => {
+            const dates = leaveDates(leave);
+            return (
+              <article key={leave.id} className={styles.request}>
+                <header className={styles.requestHeading}>
+                  <div><h3>{admin ? leave.name : leaveTypes[leave.type]}</h3>
+                    {admin && <span>{leaveTypes[leave.type]}</span>}</div>
+                  <span className={`${styles.badge} ${styles[leave.status.toLowerCase()]}`}>{leaveStatuses[leave.status]}</span>
+                </header>
+                <p className={styles.dates}>
+                  {displayLeaveDate(dates.startDate)}{dates.startTime && `, ${dates.startTime}`}
+                  {" - "}{displayLeaveDate(dates.endDate)}{dates.endTime && `, ${dates.endTime}`}
+                  {leave.allDay && " (whole days)"}
+                </p>
+                <p>Back to work: {displayLeaveDate(leave.returnDate)}{leave.returnTime && `, ${leave.returnTime}`}</p>
+                <p className={styles.reason}>{leave.reason}</p>
+                {leave.reviewer && <p>{leave.status === "CANCELLED" ? "Previous decision" : leaveStatuses[leave.status]} by {leave.reviewer}{leave.decidedAt && ` on ${stamp(leave.decidedAt)}`}</p>}
+                {leave.decisionNote && <p className={styles.note}><strong>Admin note:</strong> {leave.decisionNote}</p>}
+                {admin && leave.status === "PENDING" && (
+                  <form method="post" className={styles.review} onSubmit={event => {
+                    event.preventDefault();
+                    const form = new FormData(event.currentTarget);
+                    const submitter = event.nativeEvent instanceof SubmitEvent ? event.nativeEvent.submitter : null;
+                    if (!(submitter instanceof HTMLButtonElement)) { setError("Choose Approve or Reject."); return; }
+                    void send("/api/admin/leave/review", {
+                      leaveId: leave.id, expectedVersion: leave.version,
+                      decision: submitter.value, note: String(form.get("note") ?? ""),
+                    }, submitter.value === "APPROVED" ? "Leave approved and added to the team calendar." : "Leave request rejected.");
+                  }}>
+                    <label htmlFor={`note-${leave.id}`}>Decision note <span>(optional)</span></label>
+                    <textarea id={`note-${leave.id}`} name="note" maxLength={1000} rows={2} disabled={pending} />
+                    <div className={styles.actions}>
+                      <button className={styles.primary} type="submit" value="APPROVED" disabled={pending}>Approve</button>
+                      <button className={styles.secondary} type="submit" value="REJECTED" disabled={pending}>Reject</button>
+                    </div>
+                  </form>
+                )}
+
+                {admin && leave.status === "APPROVED" && (
                   <div className={styles.actions}>
-                    <button className={styles.primary} type="submit" value="APPROVED" disabled={pending}>Approve</button>
-                    <button className={styles.secondary} type="submit" value="REJECTED" disabled={pending}>Reject</button>
+                    <button className={styles.textButton} disabled={pending}
+                      onClick={() => void send("/api/admin/leave/cancel",
+                        { leaveId: leave.id, expectedVersion: leave.version },
+                        "Leave cancelled and removed from the calendar."
+                      )}>
+                      Cancel Leave
+                    </button>
                   </div>
-                                  </form>
-              )}
-              {!admin && ["PENDING", "APPROVED"].includes(leave.status) && (
-                <div className={styles.actions}>
-                  {leave.status === "PENDING" && <button className={styles.secondary} disabled={pending} onClick={() => openRequestDialog(leave)}>Edit request</button>}
-                  <button className={styles.textButton} disabled={pending} onClick={() => openRequestDialog(leave, true)}>Cancel request</button>
-                </div>
-              )}
-              <details className={styles.history}><summary>Request history</summary>
-                <ol>{leave.events.map(event => <li key={event.id}><strong>{actions[event.action] ?? event.action}</strong> by {event.actor} - {stamp(event.createdAt)}
-                  {event.note && <p>{event.note}</p>}</li>)}</ol>
-              </details>
-            </article>
-          );
-        })}
-      </div>
-    </dialog>
+                )}
+
+                {!admin && ["PENDING", "APPROVED"].includes(leave.status) && (
+                  <div className={styles.actions}>
+                    {leave.status === "PENDING" && <button className={styles.secondary} disabled={pending} onClick={() => openRequestDialog(leave)}>Edit request</button>}
+                    <button className={styles.textButton} disabled={pending}
+                    onClick={() => { if (!confirm("Cancel this leave request?")) return; openRequestDialog(leave, true); }}>Cancel request</button>
+                  </div>
+                )}
+                <details className={styles.history}><summary>Request history</summary>
+                  <ol>{leave.events.map(event => <li key={event.id}><strong>{actions[event.action] ?? event.action}</strong> by {event.actor} - {stamp(event.createdAt)}
+                    {event.note && <p>{event.note}</p>}</li>)}</ol>
+                </details>
+              </article>
+            );
+          })}
+        </div>
+      </dialog>
       {!admin && (
         <dialog ref={dialog} className={styles.dialog} aria-labelledby="leave-dialog-title" onClose={() => setDialogOpen(false)} onCancel={event => { if (pending) event.preventDefault(); }}>
           <header className={styles.sectionHeader}>

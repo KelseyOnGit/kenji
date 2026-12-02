@@ -4,6 +4,7 @@ import { ApiError } from "@kenji/web/api";
 import { leaveInterval, type LeaveFields } from "./leave";
 import { databaseNow, lockStaff } from "./timesheet-writes";
 import { toPerthLocal } from "./timesheets";
+import { leaveEditSchema } from "./contracts";
 
 type Tx = Prisma.TransactionClient;
 export const leaveWriteSelect = {
@@ -20,11 +21,13 @@ const snapshot = (leave: SavedLeave) => ({
 
 async function event(tx: Tx, actorId: string, action: "SUBMITTED" | "UPDATED" | "CANCELLED" | "APPROVED" | "REJECTED",
   before: SavedLeave | null, after: SavedLeave, note?: string) {
-  await tx.leaveEvent.create({ data: {
-    leaveId: after.id, actorId, action,
-    ...(before ? { before: snapshot(before) } : {}),
-    after: snapshot(after), note: note || null,
-  } });
+  await tx.leaveEvent.create({
+    data: {
+      leaveId: after.id, actorId, action,
+      ...(before ? { before: snapshot(before) } : {}),
+      after: snapshot(after), note: note || null,
+    }
+  });
 }
 
 async function noOverlap(tx: Tx, userId: string, startsAt: Date, endsAt: Date, excludeId?: string) {
@@ -113,6 +116,35 @@ export async function cancelLeave(userId: string, leaveId: string, expectedVersi
     await event(tx, userId, "CANCELLED", before, after);
   });
 }
+/*
+*A transaction means do all of these steps or none of them
+*/
+export async function adminCancelLeave(adminId: string, input: {
+  leaveId: string; expectedVersion: number;
+}) {
+  // 1. Find whose leave this is (outside the transaction, like reviewLeave)
+  const owner = await prisma.leaveRequest.findUnique({ where: { id: input.leaveId }, select: { userId: true } });
+  // 2. If no leave was found, stop with a 404
+  if (!owner) throw new ApiError(404, "This request could not be found. Refresh the page.");
+
+  await prisma.$transaction(async tx => {
+    // 3. Lock the staff member (which function did reviewLeave use?)
+    await lockStaff(tx, owner.userId);
+    // 4. Load the leave and check the version
+    const before = await currentRequest(tx, input.leaveId, input.expectedVersion);
+    // 5. Your status check (this part was already right)
+    if (!["PENDING", "APPROVED"].includes(before.status)) {
+      throw new ApiError(409, "Only pending or approved requests can be cancelled. Refresh the page.");
+    }
+    // 6. Your update (already right, just fix the id)
+    const after = await tx.leaveRequest.update({
+      where: { id: input.leaveId }, data: { status: "CANCELLED", version: { increment: 1 } }, select: leaveWriteSelect
+    });
+    // 7. Record history, with the admin as the actor
+    await event(tx, adminId, "CANCELLED", before, after);
+  });
+}
+
 
 export async function reviewLeave(adminId: string, input: {
   leaveId: string; expectedVersion: number; decision: "APPROVED" | "REJECTED"; note: string;
