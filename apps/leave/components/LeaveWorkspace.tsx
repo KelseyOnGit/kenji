@@ -31,9 +31,8 @@ export default async function LeaveWorkspace({ params, staffId }: { params: Leav
 
   const content = (
     <div className={styles.page}>
-      <LeaveHeader pendingCount={admin ? list.count : pending} admin={admin} />
-      <LeaveCalendar month={month} leaves={calendar} basePath={basePath} />
-      {admin && (
+      <LeaveHeader pendingCount={admin ? list.count : pending} admin={admin} />     
+       {admin && (
         <nav className={styles.filters} aria-label="Filter leave requests">
           {([...statuses, "ALL"] as const).map(value => (
             <Link key={value} href={link(1, value)} aria-current={(status ?? "ALL") === value ? "page" : undefined}>
@@ -42,6 +41,8 @@ export default async function LeaveWorkspace({ params, staffId }: { params: Leav
           ))}
         </nav>
       )}
+      <LeaveCalendar month={month} leaves={calendar} basePath={basePath} />
+
       <LeaveRequests requests={list.rows} admin={admin} submissionId={randomUUID()} />
       <nav className={styles.pagination} aria-label="Request pages">
         {list.page > 1 && <Link href={link(list.page - 1)}>Previous requests</Link>}
