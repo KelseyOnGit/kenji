@@ -5,6 +5,7 @@ import { leaveInterval, type LeaveFields } from "./leave";
 import { databaseNow, lockStaff } from "./timesheet-writes";
 import { toPerthLocal } from "./timesheets";
 import { leaveEditSchema } from "./contracts";
+import { date } from "zod";
 
 type Tx = Prisma.TransactionClient;
 export const leaveWriteSelect = {
@@ -42,10 +43,10 @@ async function noOverlap(tx: Tx, userId: string, startsAt: Date, endsAt: Date, e
   if (overlap) throw new ApiError(409, "These dates overlap an existing pending or approved request. Review or cancel that request first.");
 }
 
-async function validatedData(tx: Tx, userId: string, input: LeaveFields, excludeId?: string) {
+async function validatedData(tx: Tx, userId: string, input: LeaveFields, excludeId?: string, allowPast = false) {
   const { startsAt, endsAt } = leaveInterval(input);
   const now = await databaseNow(tx);
-  if (input.startDate < toPerthLocal(now).slice(0, 10) && input.type !== "PERSONAL") {
+  if (!allowPast && input.startDate < toPerthLocal(now).slice(0, 10) && input.type !== "PERSONAL") {
     throw new ApiError(400, "Only personal leave can start on a past date. Check your dates or leave type.");
   }
   await noOverlap(tx, userId, startsAt, endsAt, excludeId);
@@ -144,7 +145,36 @@ export async function adminCancelLeave(adminId: string, input: {
     await event(tx, adminId, "CANCELLED", before, after);
   });
 }
-
+/**
+ * 
+ * @param adminId adminEditLeave function
+  * @param input 
+ */
+export async function adminEditLeave(adminId: string, input: LeaveFields & { leaveId: string; expectedVersion: number }) {
+  // 1. find the owner (outside the transaction)
+  const owner = await prisma.leaveRequest.findUnique(
+    { where: { id: input.leaveId }, select: { userId: true } })
+  // 2. 404 if not found
+  if (!owner) throw new ApiError(404, "This request could not be found. Refresh the page.");
+  await prisma.$transaction(async tx => {
+    // 3. lock the staff member
+    await lockStaff(tx, owner.userId);
+    // 4. load `before` with the version check
+    const before = await currentRequest(tx, input.leaveId, input.expectedVersion);
+    // 5. status check: which statuses can an admin edit?
+    if (!["PENDING", "APPROVED"].includes(before.status)) {
+      throw new ApiError(409, "Only pending or approved requests can be edited. Refresh the page.");
+    }
+    // 6. validate dates (remember: allowPast!)
+    const data = await validatedData(tx, owner.userId, input, before.id, true);//                           ──┬──────────────────────────────────────────────────────────
+    // 7. update (copy from editLeave)
+    const after = await tx.leaveRequest.update({
+      where: { id: before.id }, data: { ...data, version: { increment: 1 } }, select: leaveWriteSelect,
+    });
+    // 8. record the "UPDATED" event with the admin as actor
+    await event(tx, adminId, "UPDATED", before, after)
+  });
+}
 
 export async function reviewLeave(adminId: string, input: {
   leaveId: string; expectedVersion: number; decision: "APPROVED" | "REJECTED"; note: string;
