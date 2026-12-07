@@ -1,4 +1,4 @@
-import { allPendingCount, approvedCalendar, pendingCount, privateRequests } from "@leave/lib/leave-data";
+import { approvedCalendar, pendingCount, privateRequests } from "@leave/lib/leave-data";
 import { monthWindow, reviewFilters, type LeaveFilter } from "@leave/lib/leave";
 import Link from "next/link";
 import { randomUUID } from "node:crypto";
@@ -8,7 +8,6 @@ import LeaveRequests from "./LeaveRequests";
 import LeaveHeader from "./LeaveHeader";
 import { LeaveActionsProvider } from "./LeaveActions";
 import styles from "./leave.module.css";
-import { filterAndSortList } from "next/dist/build/utils";
 
 export type LeaveSearch = { month?: string | string[]; status?: string | string[]; page?: string | string[]; open?: string | string[]};
 
@@ -61,9 +60,8 @@ export default async function LeaveWorkspace({ params, staffId }: { params: Leav
       <LeaveCalendar month={month} leaves={calendar} basePath={basePath} />
       <LeaveRequests requests={list.rows} staff={staff} admin={admin} submissionId={randomUUID()}
         toolbar={toolbar} footer={footer} openOnLoad={openOnLoad}
-        title={filter === "PENDING" ? "Pending leave requests" : "Review leave requests"} />
+        title={admin? (filter === "PENDING" ? "Pending leave requests" : "Review leave requests") : undefined} />
     </div>
   );
   return <LeaveActionsProvider>{content}</LeaveActionsProvider>;
 }
-
