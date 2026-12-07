@@ -1,3 +1,4 @@
+import { keyof } from "zod";
 import { DAY_MS, perthDisplay, perthLocalToDate, toPerthLocal } from "./timesheets";
 
 export const leaveTypes = {
@@ -6,8 +7,17 @@ export const leaveTypes = {
 export const leaveStatuses = {
   PENDING: "Pending", APPROVED: "Approved", REJECTED: "Rejected", CANCELLED: "Cancelled",
 } as const;
+
+export const reviewFilters = {
+  APPROVED: "Approved", PAST: "Past", REJECTED:"Rejected", CANCELLED: "Cancelled",
+} as const;
+
+export type LeaveFilter = "PENDING" | keyof typeof reviewFilters;
+
+
 export type LeaveType = keyof typeof leaveTypes;
 export type LeaveStatus = keyof typeof leaveStatuses;
+//keyof typeof reviewFilters means "the keys of the reviewFilters object", which gives the values to that list 
 
 export function validLeaveDate(value: string) {
   if (!/^(20\d{2}|21\d{2})-\d{2}-\d{2}$/.test(value)) return false;
@@ -55,7 +65,6 @@ export function leaveDates(leave: Pick<CalendarLeave, "allDay" | "startsAt" | "e
 export function displayLeaveDate(date: string) {
   return perthDisplay(perthLocalToDate(`${date}T00:00`), { day: "numeric", month: "short", year: "numeric" });
 }
-
 
 
 export function monthWindow(value?: string) {

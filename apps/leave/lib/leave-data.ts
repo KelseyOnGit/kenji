@@ -1,6 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "@kenji/database";
-import { monthWindow, type CalendarLeave, type LeaveStatus, type PrivateLeave } from "./leave";
+import { LeaveFilter, monthWindow, type CalendarLeave, type LeaveStatus, type PrivateLeave } from "./leave";
 
 const calendarSelect = {
   id: true, allDay: true, startsAt: true, endsAt: true, returnDate: true, returnTime: true,
@@ -28,6 +28,12 @@ export function pendingCount(userId: string) {
   return prisma.leaveRequest.count({ where: { userId, status: "PENDING" } });
 }
 
+export function allPendingCount(){
+  return prisma.leaveRequest.count({
+    where: {status:"PENDING"}
+  })
+}
+
 export async function approvedCalendar(month: string) {
   const { start, end } = monthWindow(month);
   const requests = await prisma.leaveRequest.findMany({
@@ -37,11 +43,18 @@ export async function approvedCalendar(month: string) {
   return requests.map(calendarDto);
 }
 
-export async function privateRequests(options: { staffId?: string; status?: LeaveStatus; page: number }) {
+export async function privateRequests(options: { staffId?: string; filter?: LeaveFilter; page: number }) {
   const pageSize = 12;
+  const now = new Date();
+  const filterWhere: Prisma.LeaveRequestWhereInput =
+    options.filter === "PAST" ? { status: "APPROVED", endsAt: { lt: now } } :
+    options.filter === "APPROVED" ? { status: "APPROVED", endsAt: { gte: now } } :
+    options.filter ? { status: options.filter } :
+    {};
+
   const where: Prisma.LeaveRequestWhereInput = {
     ...(options.staffId ? { userId: options.staffId } : {}),
-    ...(options.status ? { status: options.status } : {}),
+    ...filterWhere,
   };
   const count = await prisma.leaveRequest.count({ where });
   const pages = Math.max(1, Math.ceil(count / pageSize));

@@ -244,6 +244,7 @@ export default function LeaveRequests({ requests, staff = [], submissionId, admi
                   {pending ? "Saving..." : editing ? "Save changes" : admin ? "Add approved leave" : "Submit request"}
                 </button>
               </form>
+              
             )}
         </dialog>
       </>
