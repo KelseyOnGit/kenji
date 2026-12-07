@@ -1,4 +1,4 @@
-import { approvedCalendar, pendingCount, privateRequests } from "@leave/lib/leave-data";
+import { allPendingCount, approvedCalendar, pendingCount, privateRequests } from "@leave/lib/leave-data";
 import { monthWindow, reviewFilters, type LeaveFilter } from "@leave/lib/leave";
 import Link from "next/link";
 import { randomUUID } from "node:crypto";
@@ -22,7 +22,7 @@ export default async function LeaveWorkspace({ params, staffId }: { params: Leav
   const [calendar, list, pending, staff] = await Promise.all([
     approvedCalendar(month),
     privateRequests({ staffId, filter, page: requestedPage }),
-    staffId ? pendingCount(staffId) : Promise.resolve(0),
+    staffId ? pendingCount(staffId) : allPendingCount(),
     admin ? prisma.user.findMany({
       where: { role: "STAFF", status: "ACTIVE" },
       select: { id: true, displayName: true },
@@ -34,29 +34,30 @@ export default async function LeaveWorkspace({ params, staffId }: { params: Leav
   const link = (page: number, filter = params.status) => `${basePath}?${new URLSearchParams({
     month, ...(admin && typeof filter === "string" ? { status: filter } : {}), page: String(page),
   })}`;
+  const popupLink = (page: number, filter: LeaveFilter) => `${link(page, filter)}&open=1`;
 
 
   // The filter bar (only on the Review view) and pagination are handed to the popup.
   const toolbar = admin && filter !== "PENDING" ? (
     <nav className={styles.filters} aria-label="Filter leave requests">
       {Object.entries(reviewFilters).map(([value, label]) => (
-        <Link key={value} href={link(1, value)} aria-current={filter === value ? "page" : undefined}>{label}</Link>
+        <Link key={value} href={popupLink(1, value as LeaveFilter)} aria-current={filter === value ? "page" : undefined}>{label}</Link>
       ))}
     </nav>
   ) : null;
 
   const footer = (
     <nav className={styles.pagination} aria-label="Request pages">
-      {list.page > 1 && <Link href={link(list.page - 1)}>Previous requests</Link>}
+      {list.page > 1 && <Link href={popupLink(list.page - 1, filter ?? "PENDING")}>Previous requests</Link>}
       <span>{list.count} request(s) - Page {list.page} of {list.pages}</span>
-      {list.page < list.pages && <Link href={link(list.page + 1)}>More requests</Link>}
+      {list.page < list.pages && <Link href={popupLink(list.page + 1, filter ?? "PENDING")}>More requests</Link>}
     </nav>
   );
 
   const content = (
     <div className={styles.page}>
       <LeaveHeader pendingCount={pending} admin={admin}
-        pendingHref={link(1, "PENDING")} reviewHref={link(1, "APPROVED")} />
+        pendingHref={popupLink(1, "PENDING")} reviewHref={popupLink(1, "APPROVED")} />
       <LeaveCalendar month={month} leaves={calendar} basePath={basePath} />
       <LeaveRequests requests={list.rows} staff={staff} admin={admin} submissionId={randomUUID()}
         toolbar={toolbar} footer={footer} openOnLoad={openOnLoad}

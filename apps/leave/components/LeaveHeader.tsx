@@ -28,10 +28,10 @@ export default function LeaveHeader({ pendingCount, admin = false, pendingHref =
       <div className={styles.heroActions}>
         {admin ? (
           <>
-            <Link href={pendingHref} className={`${styles.headerButton} ${styles.secondaryButton}`}>
+            <Link href={pendingHref} onClick={() => actions?.showRequests()} className={`${styles.headerButton} ${styles.secondaryButton}`}>
               {listIcon} Pending leave requests {badge}
             </Link>
-            <Link href={reviewHref} className={`${styles.headerButton} ${styles.secondaryButton}`}>
+            <Link href={reviewHref} onClick={() => actions?.showRequests()} className={`${styles.headerButton} ${styles.secondaryButton}`}>
               {listIcon} Review leave requests
             </Link>
           </>
