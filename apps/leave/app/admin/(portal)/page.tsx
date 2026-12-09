@@ -29,10 +29,6 @@ export default async function AdminHome() {
       <p className="login-switch"><Link href={`/admin/timesheets?problems=1&week=${week}`}>{missing} shift(s) with a missing clock-out</Link></p>
       <p className="login-switch"><Link href="/admin/leave">{pendingLeave} pending leave request(s)</Link></p>
       <p className="login-switch"><Link href="/admin/pending-approval">{pendingStaff} staff registration(s) awaiting approval</Link></p>
-      <div className="note">
-        Timesheets, leave requests and staff account approvals are ready for review.
-        Full staff profiles are coming next.
-      </div>
     </section>
   );
 }
