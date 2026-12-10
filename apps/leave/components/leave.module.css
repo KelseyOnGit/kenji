@@ -43,8 +43,6 @@
 .table { width: 100%; border-collapse: collapse; min-width: 610px; margin-top: 8px; font-size: 14px; }
 .table th, .table td { text-align: left; padding: 14px 12px; border-bottom: 1px solid #dedbd4; }
 .table thead { background: #f0eee8; }
-.requests { display: grid; gap: 16px; margin-top: 16px; }
-.request { padding: 20px; background: #fff; border: 1px solid #dedbd4; border-radius: 12px; min-width: 0; }
 .requestHeading span:not(.badge) { display: block; font-size: 14px; color: #595752; margin-top: 5px; }
 .badge { font-size: 12px; border-radius: 6px; padding: 5px 9px; font-weight: 700; border: 1px solid; }
 .pending { color: #88450f; background: #fff0dd; border-color: #dbb087; }
@@ -95,4 +93,10 @@
   .fields { grid-template-columns: 1fr; gap: 4px; }
   .request { padding: 16px; }
   .dialog { padding: 18px; }
+
 }
+
+
+
+.requestsDialog .pagination { color: #595752; padding-bottom: 0; }
+.requestsDialog .pagination a { color: #864218; }

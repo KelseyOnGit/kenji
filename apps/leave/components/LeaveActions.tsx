@@ -30,6 +30,7 @@ export function LeaveActionsProvider({ children }: { children: ReactNode }) {
     },
     showRequests() { requestsOpener.current?.(); },
   }), []);
+
   return <LeaveActionsContext value={value}>{children}</LeaveActionsContext>;
 }
 
@@ -37,3 +38,4 @@ export function LeaveActionsProvider({ children }: { children: ReactNode }) {
 export function useLeaveActions() {
   return use(LeaveActionsContext);
 }
+
