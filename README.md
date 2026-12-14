@@ -87,6 +87,18 @@ The easiest way to deploy your Next.js app is to use the [Vercel Platform](https
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
 
+For the leave portal, use the `nextjs` production branch and `apps/leave` as the
+Vercel Root Directory. Enable access to files outside the Root Directory so the
+shared workspace packages are included. Keep development dependencies enabled
+during installation: the leave workspace declares its Tailwind CSS build tools,
+TypeScript, and type declarations. The default workspace build generates Prisma
+before running `next build`.
+
+Host the timer separately (for example, as a second Vercel project rooted at
+`apps/timer`) so the iPad can open its HTTPS URL. Both apps must use the same
+production database, with `DATABASE_URL` and `DIRECT_URL` configured privately
+for each project.
+
 ## Registration and kiosk
 
 Both pages use an orange-first palette balanced by a charcoal kiosk clock panel,
