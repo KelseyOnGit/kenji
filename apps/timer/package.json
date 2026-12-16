@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "npm run generate --workspace @kenji/database && next build",
+    "build": "npm run generate --workspace @kenji/database && npm run resolve:login --workspace @kenji/database && npm run migrate:production --workspace @kenji/database && next build",
     "start": "next start"
   },
   "dependencies": {
