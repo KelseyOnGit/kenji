@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev --port 3002",
-    "build": "npm run deploy --workspace @kenji/database && npm run generate --workspace @kenji/database && next build",
+    "build": "npm run generate --workspace @kenji/database && next build",
     "start": "next start --port 3002"
   },
   
