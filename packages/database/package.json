@@ -5,6 +5,7 @@
   "exports": { ".": "./index.ts" },
   "scripts": {
     "generate": "prisma generate --schema prisma/schema.prisma",
+    "recover-login-migration": "node scripts/recover-login-migration.cjs",
     "deploy": "prisma migrate deploy --schema prisma/schema.prisma"
   },
   "dependencies": { "@prisma/client": "^6.19.3" },
