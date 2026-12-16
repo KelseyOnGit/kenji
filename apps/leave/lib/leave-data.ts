@@ -1,6 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "@kenji/database";
-import { LeaveFilter, monthWindow, type CalendarLeave, type LeaveStatus, type PrivateLeave } from "./leave";
+import { LeaveFilter, monthWindow, type CalendarLeave,  type PrivateLeave } from "./leave";
 
 const calendarSelect = {
   id: true, allDay: true, startsAt: true, endsAt: true, returnDate: true, returnTime: true,

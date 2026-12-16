@@ -1,13 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { ApiError, apiError } from "@/lib/api";
 
-type SearchRow = {
-  id: string;
-  displayName: string;
-  shiftId: string | null;
-  clockIn: Date | null;
-};
-
 export async function GET(request: Request) {
   const query = new URL(request.url).searchParams.get("q")?.trim() ?? "";
   try {
@@ -17,29 +10,38 @@ export async function GET(request: Request) {
     }
     const namePrefix = query.toLowerCase();
     const phonePrefix = /^[+\d\s().-]+$/.test(query) ? query.replace(/\D/g, "") : "";
-    // Compare literal prefixes, not LIKE patterns, so '%' and '_' are not wildcards.
-    const users = await prisma.$queryRaw<SearchRow[]>`
-      SELECT u."id", u."displayName", s."id" AS "shiftId", s."clockIn"
-      FROM "User" u
-      LEFT JOIN "Shift" s ON s."userId" = u."id" AND s."clockOut" IS NULL
-      WHERE u."role" = 'STAFF' AND u."status" = 'ACTIVE'
-        AND (
-          starts_with(lower(u."displayName"), ${namePrefix})
-          OR starts_with(lower(u."legalName"), ${namePrefix})
-          OR (${phonePrefix} <> '' AND starts_with(
-            regexp_replace(coalesce(u."contactNumber", ''), '[^0-9]', '', 'g'), ${phonePrefix}
-          ))
-        )
-      ORDER BY lower(u."displayName"), u."id"
-      LIMIT 21
-    `;
+    const users = await prisma.user.findMany({
+      where: { role: "STAFF", status: "ACTIVE" },
+      select: {
+        id: true,
+        displayName: true,
+        legalName: true,
+        contactNumber: true,
+        phone: true,
+        shifts: {
+          where: { clockOut: null },
+          select: { id: true, clockIn: true },
+          take: 1,
+        },
+      },
+      orderBy: [{ displayName: "asc" }, { id: "asc" }],
+    });
+    const matches = users.filter(user =>
+      user.displayName.toLowerCase().startsWith(namePrefix)
+      || user.legalName.toLowerCase().startsWith(namePrefix)
+      || (phonePrefix !== "" && [user.phone, user.contactNumber].some(value =>
+        value?.replace(/\D/g, "").startsWith(phonePrefix)))
+    );
     return Response.json({
-      staff: users.slice(0, 20).map((user) => ({
+      staff: matches.slice(0, 20).map((user) => ({
         id: user.id,
         displayName: user.displayName,
-        currentShift: user.shiftId && user.clockIn ? { id: user.shiftId, clockIn: user.clockIn } : null,
+        currentShift: user.shifts[0] ? {
+          id: user.shifts[0].id,
+          clockIn: user.shifts[0].clockIn,
+        } : null,
       })),
-      hasMore: users.length > 20,
+      hasMore: matches.length > 20,
     }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     return apiError(error, "Staff search");

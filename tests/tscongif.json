@@ -1,0 +1,10 @@
+{
+  "extends": "../apps/leave/tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "@leave/*": ["../apps/leave/*"],
+      "@/*": ["../apps/timer/*"]
+    }
+  },
+  "include": ["./**/*.ts"]
+}

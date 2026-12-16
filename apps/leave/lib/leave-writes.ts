@@ -163,13 +163,10 @@ export async function adminEditLeave(adminId: string, input: LeaveFields & { lea
     if (!["PENDING", "APPROVED"].includes(before.status)) {
       throw new ApiError(409, "Only pending or approved requests can be edited. Refresh the page.");
     }
-    // 6. validate dates (remember: allowPast!)
     const data = await validatedData(tx, owner.userId, input, before.id, true);//                           ──┬──────────────────────────────────────────────────────────
-    // 7. update (copy from editLeave)
     const after = await tx.leaveRequest.update({
       where: { id: before.id }, data: { ...data, version: { increment: 1 } }, select: leaveWriteSelect,
     });
-    // 8. record the "UPDATED" event with the admin as actor
     await event(tx, adminId, "UPDATED", before, after)
   });
 }

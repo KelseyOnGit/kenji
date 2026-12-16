@@ -75,9 +75,15 @@ export function apiError(error: unknown, operation: string): Response {
   }
   // Do not log request bodies or raw Prisma errors: they can include PINs or profile data.
   const code = error instanceof Prisma.PrismaClientKnownRequestError ? error.code : undefined;
+  const databaseCode = error instanceof Prisma.PrismaClientKnownRequestError
+    && error.meta
+    && typeof error.meta.code === "string"
+      ? error.meta.code
+      : undefined;
   console.error(`${operation} failed`, {
     name: error instanceof Error ? error.name : "UnknownError",
     code,
+    databaseCode,
   });
   return Response.json(
     { error: "The service is unavailable. Please try again or contact us." },

@@ -88,7 +88,6 @@ export const leaveReviewSchema = leaveCancelSchema.extend({
   note: z.string().trim().max(1000, "Keep your note to 1,000 characters."),
 }).strict();
 
-
 export const adminLeaveCreateSchema = 
 leaveDetailsSchema.safeExtend({ requestId: z.uuid(), userId:recordId
 }).strict();
@@ -96,7 +95,6 @@ leaveDetailsSchema.safeExtend({ requestId: z.uuid(), userId:recordId
 export const approveStaffSchema = z.object({
   userId: z.string().min(1).max(128),
 }).strict();
-
 
 // Admin: edit a staff member's details
 const personName = z.string().trim().min(2, "Enter at least two characters.").max(120, "Use no more than 120 characters.")

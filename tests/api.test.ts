@@ -201,27 +201,40 @@ describe("POST /api/register", () => {
 describe("GET /api/staff", () => {
   it("does not list all staff for an empty query", async () => {
     expect(await (await staff(new Request("http://localhost/api/staff?q="))).json()).toEqual({ staff: [], hasMore: false });
-    expect(db.$queryRaw).not.toHaveBeenCalled();
+    expect(db.user.findMany).not.toHaveBeenCalled();
   });
 
   it("searches only active staff by full/display name and returns minimal public fields", async () => {
-    db.$queryRaw.mockResolvedValue([{ id: userId, displayName: "Test Staff", shiftId, clockIn: startedAt }]);
+    db.user.findMany.mockResolvedValue([{
+      id: userId,
+      displayName: "Test Staff",
+      legalName: "Test Staff",
+      contactNumber: null,
+      phone: null,
+      shifts: [{ id: shiftId, clockIn: startedAt }],
+    }]);
     const response = await staff(new Request("http://localhost/api/staff?q=TeSt"));
     expect(response.headers.get("cache-control")).toBe("no-store");
     expect(await response.json()).toEqual({
       staff: [{ id: userId, displayName: "Test Staff", currentShift: { id: shiftId, clockIn: startedAt.toISOString() } }],
       hasMore: false,
     });
-    const sql = db.$queryRaw.mock.calls[0][0].join("");
-    expect(sql).toContain('"status" = \'ACTIVE\'');
-    expect(sql).toContain('"role" = \'STAFF\'');
-    expect(sql).toContain("starts_with");
-    expect(sql).not.toContain("pinHash");
-    expect(sql).not.toContain("email");
+    expect(db.user.findMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: { role: "STAFF", status: "ACTIVE" },
+    }));
+    expect(db.user.findMany.mock.calls[0][0].select).not.toHaveProperty("pinHash");
+    expect(db.user.findMany.mock.calls[0][0].select).not.toHaveProperty("email");
   });
 
   it("caps results and signals that the search should be narrowed", async () => {
-    db.$queryRaw.mockResolvedValue(Array.from({ length: 21 }, (_, index) => ({ id: String(index), displayName: "Test Staff", shiftId: null, clockIn: null })));
+    db.user.findMany.mockResolvedValue(Array.from({ length: 21 }, (_, index) => ({
+      id: String(index),
+      displayName: `Test Staff ${index}`,
+      legalName: `Test Staff ${index}`,
+      contactNumber: null,
+      phone: null,
+      shifts: [],
+    })));
     const body = await (await staff(new Request("http://localhost/api/staff?q=test"))).json();
     expect(body.staff).toHaveLength(20);
     expect(body.hasMore).toBe(true);

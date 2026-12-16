@@ -83,6 +83,10 @@ const routes = [
   },
 ];
 
+
+{ 
+  name:"review"
+}
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.requireAdminApi.mockResolvedValue({ id: adminId });
