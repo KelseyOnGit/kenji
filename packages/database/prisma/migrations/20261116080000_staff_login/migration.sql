@@ -1,4 +1,4 @@
-CREATE TABLE IF NOT EXISTS "StaffSession" (
+CREATE TABLE "StaffSession" (
     "tokenHash" TEXT NOT NULL,
     "userId" TEXT NOT NULL,
     "credentialDigest" TEXT NOT NULL,
@@ -7,10 +7,12 @@ CREATE TABLE IF NOT EXISTS "StaffSession" (
     CONSTRAINT "StaffSession_pkey" PRIMARY KEY ("tokenHash")
 );
 
-CREATE INDEX IF NOT EXISTS "StaffSession_userId_idx" ON "StaffSession"("userId");
-CREATE INDEX IF NOT EXISTS "StaffSession_expiresAt_idx" ON "StaffSession"("expiresAt");
+CREATE INDEX "StaffSession_userId_idx" ON "StaffSession"("userId");
+CREATE INDEX "StaffSession_expiresAt_idx" ON "StaffSession"("expiresAt");
+ALTER TABLE "StaffSession" ADD CONSTRAINT "StaffSession_userId_fkey"
+    FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
-CREATE TABLE IF NOT EXISTS "StaffLoginWindow" (
+CREATE TABLE "StaffLoginWindow" (
     "key" TEXT NOT NULL,
     "attempts" INTEGER NOT NULL,
     "expiresAt" TIMESTAMPTZ(3) NOT NULL,
@@ -18,4 +20,4 @@ CREATE TABLE IF NOT EXISTS "StaffLoginWindow" (
     CONSTRAINT "StaffLoginWindow_positive_attempts" CHECK ("attempts" > 0)
 );
 
-CREATE INDEX IF NOT EXISTS "StaffLoginWindow_expiresAt_idx" ON "StaffLoginWindow"("expiresAt");
+CREATE INDEX "StaffLoginWindow_expiresAt_idx" ON "StaffLoginWindow"("expiresAt");

@@ -3,11 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "exports": { ".": "./index.ts" },
-  "scripts": {
-    "generate": "prisma generate --schema prisma/schema.prisma",
-    "resolve:login": "prisma migrate resolve --rolled-back 20261116080000_staff_login --schema prisma/schema.prisma",
-    "migrate:production": "prisma migrate deploy --schema prisma/schema.prisma"
-  },
+  "scripts": { "generate": "prisma generate --schema prisma/schema.prisma" },
   "dependencies": { "@prisma/client": "^6.19.3" },
   "devDependencies": { "prisma": "^6.19.3" }
 }
