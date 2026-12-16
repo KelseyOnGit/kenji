@@ -80,10 +80,22 @@ export function apiError(error: unknown, operation: string): Response {
     && typeof error.meta.code === "string"
       ? error.meta.code
       : undefined;
+  const table = error instanceof Prisma.PrismaClientKnownRequestError
+    && error.meta
+    && typeof error.meta.table === "string"
+      ? error.meta.table
+      : undefined;
+  const model = error instanceof Prisma.PrismaClientKnownRequestError
+    && error.meta
+    && typeof error.meta.modelName === "string"
+      ? error.meta.modelName
+      : undefined;
   console.error(`${operation} failed`, {
     name: error instanceof Error ? error.name : "UnknownError",
     code,
     databaseCode,
+    table,
+    model,
   });
   return Response.json(
     { error: "The service is unavailable. Please try again or contact us." },
