@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "npm run baseline --workspace @kenji/database && npm run deploy --workspace @kenji/database && npm run generate --workspace @kenji/database && next build",
+    "build": "npm run deploy --workspace @kenji/database && npm run generate --workspace @kenji/database && next build",
     "start": "next start"
   },
   "dependencies": {
