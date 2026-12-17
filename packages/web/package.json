@@ -8,5 +8,10 @@
     "./identity": "./identity.ts",
     "./registration": "./registration.ts"
   },
-  "dependencies": { "@prisma/client": "^6.19.3", "zod": "^4.1.12" }
+  "dependencies": {
+  "@prisma/client": "^6.19.3", 
+  "zod": "^4.1.12", 
+  "@kenji/database":"*",
+  "bcrypt":"^6.0.0"
+}
 }
