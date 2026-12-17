@@ -29,3 +29,4 @@ export const registrationSchema = z.object({
   });
 
 export const registrationResponseSchema = z.object({ status: z.enum(["PENDING", "ACTIVE"]) });
+export type RegistrationInput = z.infer<typeof registrationSchema>;
