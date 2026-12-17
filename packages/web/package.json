@@ -6,12 +6,15 @@
     "./api": "./api.ts",
     "./client-api": "./client-api.ts",
     "./identity": "./identity.ts",
-    "./registration": "./registration.ts"
+    "./registration": "./registration.ts",
+    "./registration-writes":"./registration-writes.ts"
+    
   },
   "dependencies": {
   "@prisma/client": "^6.19.3", 
   "zod": "^4.1.12", 
   "@kenji/database":"*",
   "bcrypt":"^6.0.0"
+  
 }
 }

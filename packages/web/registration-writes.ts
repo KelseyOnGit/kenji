@@ -16,7 +16,7 @@ export async function registerStaff(input: RegistrationInput) {
   const pinHash = await bcrypt.hash(input.pin, 10);
   try {
     // MOVE 3: the whole prisma.user.create({...})
-    prisma.user.create({
+    await prisma.user.create({
       data: {
         legalName: input.fullName,
         displayName: input.displayName ?? input.fullName,
@@ -31,10 +31,11 @@ export async function registerStaff(input: RegistrationInput) {
 
     )
   } catch (error) {
-    // MOVE 4: the P2002 check. Change it to THROW the ApiError
-    //         instead of `return apiError(...)`
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002")  
-    throw error;
-  }
-  return status;
+
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+     throw new ApiError(409, "That email or phone number is already registered. Contact us if you need help.");
+   }
+   throw error;
+}
+   return status;
 }
