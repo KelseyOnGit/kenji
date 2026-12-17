@@ -18,4 +18,14 @@ export const registrationSchema = z.object({
   pin: pinSchema,
   contactNumber: optionalText(z.string().trim().min(6).max(30).regex(/^[+\d\s().-]+$/, "Enter a valid contact number.")),
   email: optionalText(z.string().trim().toLowerCase().max(254).email("Enter a valid email address.")),
-}).strict();
+}).strict()
+  .refine(value => value.email !== undefined || value.contactNumber!== undefined  , {
+    message: "Enter a phone number or an email, so you can sign in to the staff portal.",
+    path: ["contactNumber"],
+  })
+  .refine(value => value.contactNumber === undefined || normalizePhone(value.contactNumber) !== null , {
+    message: "Enter a valid phone number, e.g. 0412 345 678.",
+    path: ["contactNumber"],
+  });
+
+export const registrationResponseSchema = z.object({ status: z.enum(["PENDING", "ACTIVE"]) });

@@ -2,7 +2,7 @@ import bcrypt from "bcrypt";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { ApiError, apiError, readBody } from "@/lib/api";
-import { registrationSchema } from "@/lib/contracts";
+import { registrationSchema } from "@kenji/web/registration";
 import { normalizePhone } from "@kenji/web/identity";
 
 export async function POST(request: Request) {

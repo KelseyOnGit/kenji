@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
-import { registrationResponseSchema, registrationSchema } from "@/lib/contracts";
+import { registrationSchema, registrationResponseSchema } from "@kenji/web/registration";
 import { requestJson } from "@/lib/client-api";
 
 export default function RegisterPage() {
