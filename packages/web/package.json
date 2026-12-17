@@ -5,7 +5,8 @@
   "exports": {
     "./api": "./api.ts",
     "./client-api": "./client-api.ts",
-    "./identity": "./identity.ts"
+    "./identity": "./identity.ts",
+    "./registration": "./registration.ts"
   },
   "dependencies": { "@prisma/client": "^6.19.3", "zod": "^4.1.12" }
 }
